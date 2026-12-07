@@ -230,7 +230,20 @@ async function loadProducts() {
 
 function productImageUrl(value) {
   const candidate = String(value || '').trim();
-  return /^https?:\/\//i.test(candidate) ? candidate : FALLBACK_IMAGE;
+
+  // Product artwork is served by this Flask app using same-origin paths.
+  // Keep trusted local product-art SVG paths instead of replacing them
+  // with the generic AURELIA fallback image.
+  if (/^\/product-art\/\d+\.svg(?:\?.*)?$/i.test(candidate)) {
+    return candidate;
+  }
+
+  // Continue allowing externally hosted product photographs.
+  if (/^https?:\/\//i.test(candidate)) {
+    return candidate;
+  }
+
+  return FALLBACK_IMAGE;
 }
 
 function renderProductCard(p) {
