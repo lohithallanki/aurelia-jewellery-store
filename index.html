@@ -8,20 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <script>
-    // Apply saved or system-preferred theme before first paint to avoid flash
-    (function () {
-      try {
-        var valid = ['light', 'dark', 'glass-light', 'glass-dark'];
-        var saved = localStorage.getItem('aurelia_theme');
-        if (valid.indexOf(saved) !== -1) {
-          document.documentElement.setAttribute('data-theme', saved);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
   <style>
     /* ==========================================================================
        AURELIA Jewellery — Design Tokens & 4-Theme Architecture
@@ -270,12 +256,8 @@
     }
 
     @keyframes drift {
-      0% {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-      100% {
-        transform: translate3d(3%, -4%, 0) scale(1.08);
-      }
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(3%, -4%, 0) scale(1.08); }
     }
 
     .glass-surface {
@@ -321,7 +303,12 @@
       -webkit-backdrop-filter: var(--backdrop-blur);
       box-shadow: var(--glass-highlight);
       z-index: 15;
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+      transition: background-color 0.3s ease, border-color 0.3s ease, height 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .header.scrolled {
+      height: 70px;
+      box-shadow: var(--glass-highlight), var(--shadow-md);
     }
 
     .logo {
@@ -355,6 +342,21 @@
       transition: color 0.2s ease;
     }
 
+    .header nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 0.28s ease;
+    }
+
+    .header nav a:hover::after {
+      width: 100%;
+    }
+
     .header nav a:hover,
     .text-link:hover {
       color: var(--gold);
@@ -366,7 +368,6 @@
       gap: 12px;
     }
 
-    /* Theme Switcher Pill */
     .theme-switcher {
       display: inline-flex;
       align-items: center;
@@ -412,18 +413,10 @@
       border: 1px solid rgba(128, 128, 128, 0.35);
     }
 
-    .theme-dot.light {
-      background: #faf6ef;
-    }
-    .theme-dot.dark {
-      background: #1c1915;
-    }
-    .theme-dot.glass-light {
-      background: linear-gradient(135deg, #fff 0%, #ead5b5 100%);
-    }
-    .theme-dot.glass-dark {
-      background: linear-gradient(135deg, #2a241d 0%, #d7b982 100%);
-    }
+    .theme-dot.light { background: #faf6ef; }
+    .theme-dot.dark { background: #1c1915; }
+    .theme-dot.glass-light { background: linear-gradient(135deg, #fff 0%, #ead5b5 100%); }
+    .theme-dot.glass-dark { background: linear-gradient(135deg, #2a241d 0%, #d7b982 100%); }
 
     .mobile-theme-wrap {
       display: none;
@@ -539,7 +532,7 @@
 
     .button {
       display: inline-flex;
-      gap: 18px;
+      gap: 14px;
       align-items: center;
       justify-content: center;
       padding: 15px 24px;
@@ -560,6 +553,23 @@
       color: var(--btn-ink);
       border: 1px solid transparent;
       box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .primary-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .primary-btn:hover::after {
+      left: 140%;
     }
 
     .primary-btn:hover {
@@ -655,7 +665,7 @@
     }
 
     /* ==========================================================================
-       Categories & Shop Grid
+       Categories, Filters & Shop Grid
        ========================================================================== */
 
     .categories,
@@ -789,8 +799,9 @@
     .filters {
       display: flex;
       gap: 10px;
-      margin: 22px 0 30px;
+      margin: 22px 0 14px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .filters button {
@@ -810,6 +821,74 @@
       background: var(--btn-bg);
       color: var(--btn-ink);
       border-color: transparent;
+    }
+
+    .sub-filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 28px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px dashed var(--glass-border);
+    }
+
+    .metal-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .metal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .metal-pill:hover,
+    .metal-pill.active {
+      border-color: var(--gold);
+      color: var(--ink);
+      background: var(--gold-soft);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .swatch.gold { background: linear-gradient(135deg, #f3dca6, #b88b43); }
+    .swatch.silver { background: linear-gradient(135deg, #ffffff, #aeb4bc); }
+    .swatch.rose { background: linear-gradient(135deg, #f5cfc4, #c58474); }
+
+    .stock-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stock-toggle input {
+      accent-color: var(--gold);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
     }
 
     .product-grid {
@@ -848,10 +927,21 @@
       aspect-ratio: 0.85;
       object-fit: cover;
       display: block;
-      transition: transform 0.45s ease;
+      transition: transform 0.55s ease, opacity 0.4s ease;
     }
 
-    .product-card:hover .product-photo img {
+    .product-photo img.alt-img {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+
+    .product-card:hover .product-photo img.alt-img {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .product-card:hover .product-photo img.main-img {
       transform: scale(1.05);
     }
 
@@ -869,15 +959,11 @@
       -webkit-backdrop-filter: var(--backdrop-blur);
       border: 1px solid var(--glass-border);
       color: var(--ink);
+      z-index: 2;
     }
 
-    .stock-badge.out {
-      color: var(--danger);
-    }
-
-    .stock-badge.low {
-      color: var(--gold-strong);
-    }
+    .stock-badge.out { color: var(--danger); }
+    .stock-badge.low { color: var(--gold-strong); }
 
     .heart {
       position: absolute;
@@ -896,6 +982,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.2s ease, color 0.2s ease;
+      z-index: 2;
     }
 
     .heart:hover {
@@ -904,33 +991,67 @@
 
     .heart.liked {
       color: #c85250;
+      animation: heartPulse 0.35s ease;
     }
 
-    .quick-add {
+    @keyframes heartPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.26); }
+      100% { transform: scale(1); }
+    }
+
+    .card-actions-bar {
       position: absolute;
       bottom: 12px;
       left: 12px;
       right: 12px;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 2;
+    }
+
+    .product-card:hover .card-actions-bar,
+    .product-card:focus-within .card-actions-bar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .quick-add {
+      flex: 1;
       border: 1px solid var(--glass-border);
       background: var(--btn-bg);
       color: var(--btn-ink);
       backdrop-filter: var(--backdrop-blur);
       -webkit-backdrop-filter: var(--backdrop-blur);
       border-radius: 999px;
-      padding: 11px 14px;
+      padding: 10px 12px;
       font-size: 10px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease;
+      transition: background-color 0.2s ease;
     }
 
-    .product-card:hover .quick-add,
-    .quick-add:focus-visible {
-      opacity: 1;
-      transform: translateY(0);
+    .quick-view-pill {
+      border: 1px solid var(--glass-border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      backdrop-filter: var(--backdrop-blur);
+      -webkit-backdrop-filter: var(--backdrop-blur);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .quick-view-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold);
     }
 
     .quick-add:disabled {
@@ -942,12 +1063,31 @@
       padding: 15px 16px 18px;
     }
 
+    .card-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .product-info small {
       color: var(--gold);
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
+    }
+
+    .rating-chip {
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .rating-chip span {
+      color: var(--gold);
     }
 
     .product-info h3 {
@@ -975,6 +1115,112 @@
     .product-info del {
       font-size: 11px;
       color: var(--muted);
+    }
+
+    /* ==========================================================================
+       Shop the Look / Curated Trio Section & Scroll Reveal
+       ========================================================================== */
+
+    .look-section {
+      padding: 84px 7%;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .look-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .look-hero-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 460px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .look-hero-card img {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      object-fit: cover;
+    }
+
+    .hotspot {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: rgba(36, 33, 29, 0.78);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hotspot:hover {
+      transform: scale(1.16);
+      background: var(--gold);
+    }
+
+    .look-caption {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      padding: 18px 22px;
+      border-radius: 16px;
+    }
+
+    .look-items {
+      display: grid;
+      gap: 14px;
+    }
+
+    .look-item-card {
+      display: grid;
+      grid-template-columns: 74px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .look-item-card:hover {
+      border-color: var(--gold);
+      transform: translateX(3px);
+    }
+
+    .look-item-card img {
+      width: 74px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* ==========================================================================
@@ -1169,7 +1415,7 @@
     }
 
     .modal {
-      width: min(640px, 100%);
+      width: min(680px, 100%);
       max-height: 90vh;
       overflow: auto;
       border-radius: 22px;
@@ -1187,25 +1433,13 @@
     }
 
     @keyframes popIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes slideLeft {
-      from {
-        transform: translateX(28px);
-        opacity: 0;
-      }
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
+      from { transform: translateX(28px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
     }
 
     .close {
@@ -1320,23 +1554,50 @@
 
     .quick-view {
       display: grid;
-      grid-template-columns: 1fr 1.05fr;
+      grid-template-columns: 1fr 1.1fr;
       gap: 24px;
       align-items: start;
     }
 
-    .quick-view img {
+    .quick-view-gallery {
+      display: grid;
+      gap: 10px;
+    }
+
+    .quick-view-main {
       width: 100%;
       aspect-ratio: 0.88;
       object-fit: cover;
       border-radius: 16px;
     }
 
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+    }
+
+    .thumb-strip img {
+      width: 58px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      opacity: 0.72;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .thumb-strip img.active,
+    .thumb-strip img:hover {
+      opacity: 1;
+      border-color: var(--gold);
+    }
+
     .variant-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 12px 0 18px;
+      margin: 10px 0 4px;
     }
 
     .variant-pill {
@@ -1354,6 +1615,40 @@
       background: var(--btn-bg);
       color: var(--btn-ink);
       border-color: transparent;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .spec-box {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--glass-border);
+      font-size: 11px;
+    }
+
+    .spec-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .pairing-strip {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .cart-row {
@@ -1429,6 +1724,31 @@
       transition: width 0.3s ease;
     }
 
+    .gift-box-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .promo-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      font-size: 12px;
+      outline: none;
+    }
+
     .summary-line {
       display: flex;
       justify-content: space-between;
@@ -1465,6 +1785,35 @@
       text-transform: uppercase;
       background: var(--gold-soft);
       color: var(--gold);
+    }
+
+    .order-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0 8px;
+    }
+
+    .timeline-step {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .timeline-step .bar {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      margin-bottom: 5px;
+    }
+
+    .timeline-step.done {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .timeline-step.done .bar {
+      background: var(--gold);
     }
 
     .action-grid {
@@ -1513,8 +1862,7 @@
     }
 
     .admin-table select,
-    .admin-table button,
-    .admin-table input {
+    .admin-table button {
       padding: 6px 10px;
       border: 1px solid var(--glass-border);
       border-radius: 8px;
@@ -1551,10 +1899,6 @@
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
       z-index: 50;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .toast.show {
@@ -1597,7 +1941,8 @@
         padding: 24px 5%;
       }
       .categories,
-      .shop {
+      .shop,
+      .look-section {
         padding: 64px 5%;
       }
       .product-grid {
@@ -1705,14 +2050,17 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 16px 10px;
       }
-      .quick-add {
+      .card-actions-bar {
         opacity: 1;
         transform: none;
         position: static;
-        width: calc(100% - 16px);
-        margin: 8px auto 12px;
-        display: block;
-        padding: 9px;
+        padding: 8px 10px 12px;
+      }
+      .look-grid {
+        grid-template-columns: 1fr;
+      }
+      .look-hero-card {
+        min-height: 340px;
       }
       .story {
         grid-template-columns: 1fr;
@@ -1849,7 +2197,7 @@
         <div class="hero-note">TIMELESS BY DESIGN &nbsp;·&nbsp; PERSONAL BY NATURE</div>
       </div>
       <div class="hero-image">
-        <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1400" alt="Gold jewellery styled elegantly" onerror="this.src='https://placehold.co/1200x900/f4efe8/a7834b?text=AURELIA+Fine+Jewellery'">
+        <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1400" alt="Gold jewellery styled elegantly" onerror="this.src='https://placehold.co/1200x900/f8f5ef/a7834b?text=AURELIA+Fine+Jewellery'">
         <div class="image-tag glass-surface">
           THE GOLDEN HOUR<br>
           <b>New season, new stories</b>
@@ -1888,7 +2236,7 @@
       </div>
     </section>
 
-    <section class="categories">
+    <section class="categories reveal">
       <div class="section-head">
         <div>
           <p class="eyebrow">FIND YOUR SIGNATURE</p>
@@ -1897,20 +2245,20 @@
         <a href="#shop" class="text-link" onclick="pickCategory('All')">Shop all categories ↗</a>
       </div>
       <div class="cat-grid">
-        <button type="button" class="cat-card" onclick="pickCategory('Earrings')">
-          <div class="cat-media"><img src="https://images.unsplash.com/photo-1630019852942-f89202989a59?w=700" alt="Earrings" onerror="this.src='https://placehold.co/700x800/f4f0e9/a7834b?text=Earrings'"></div>
+        <button type="button" class="cat-card" onclick="pickCategoryAndScroll('Earrings')">
+          <div class="cat-media"><img src="https://images.unsplash.com/photo-1630019852942-f89202989a59?w=700" alt="Earrings" onerror="this.src='https://placehold.co/600x680/f4f0e9/a7834b?text=Earrings'"></div>
           <span>Earrings <i>↗</i></span>
         </button>
-        <button type="button" class="cat-card" onclick="pickCategory('Necklaces')">
-          <div class="cat-media"><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700" alt="Necklaces" onerror="this.src='https://placehold.co/700x800/f4f0e9/a7834b?text=Necklaces'"></div>
+        <button type="button" class="cat-card" onclick="pickCategoryAndScroll('Necklaces')">
+          <div class="cat-media"><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700" alt="Necklaces" onerror="this.src='https://placehold.co/600x680/f4f0e9/a7834b?text=Necklaces'"></div>
           <span>Necklaces <i>↗</i></span>
         </button>
-        <button type="button" class="cat-card" onclick="pickCategory('Rings')">
-          <div class="cat-media"><img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700" alt="Rings" onerror="this.src='https://placehold.co/700x800/f4f0e9/a7834b?text=Rings'"></div>
+        <button type="button" class="cat-card" onclick="pickCategoryAndScroll('Rings')">
+          <div class="cat-media"><img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700" alt="Rings" onerror="this.src='https://placehold.co/600x680/f4f0e9/a7834b?text=Rings'"></div>
           <span>Rings <i>↗</i></span>
         </button>
-        <button type="button" class="cat-card" onclick="pickCategory('Bracelets')">
-          <div class="cat-media"><img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=700" alt="Bracelets" onerror="this.src='https://placehold.co/700x800/f4f0e9/a7834b?text=Bracelets'"></div>
+        <button type="button" class="cat-card" onclick="pickCategoryAndScroll('Bracelets')">
+          <div class="cat-media"><img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=700" alt="Bracelets" onerror="this.src='https://placehold.co/600x680/f4f0e9/a7834b?text=Bracelets'"></div>
           <span>Bracelets <i>↗</i></span>
         </button>
       </div>
@@ -1944,14 +2292,51 @@
         <button type="button" data-cat="Bracelets" onclick="pickCategory('Bracelets')">Bracelets</button>
       </div>
 
+      <div class="sub-filters">
+        <div class="metal-pills" id="metalFilters" aria-label="Filter by metal finish">
+          <button type="button" class="metal-pill active" data-metal="All" onclick="pickMetal('All')">All Metals</button>
+          <button type="button" class="metal-pill" data-metal="Gold" onclick="pickMetal('Gold')"><span class="swatch gold"></span>18k Gold</button>
+          <button type="button" class="metal-pill" data-metal="Silver" onclick="pickMetal('Silver')"><span class="swatch silver"></span>Sterling Silver</button>
+          <button type="button" class="metal-pill" data-metal="Rose" onclick="pickMetal('Rose')"><span class="swatch rose"></span>Rose Gold</button>
+        </div>
+        <label class="stock-toggle">
+          <input type="checkbox" id="inStockOnly" onchange="loadProducts()">
+          In stock only
+        </label>
+      </div>
+
       <div class="product-grid" id="products">
         <div class="loading">Curating your collection…</div>
       </div>
     </section>
 
-    <section class="story">
+    <section class="look-section reveal" id="lookbook">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">CURATED STYLING</p>
+          <h2>The Golden Hour Stack</h2>
+        </div>
+        <button type="button" class="secondary-btn" onclick="addCompleteSetToBag()">Add full stack to bag ✦</button>
+      </div>
+      <div class="look-grid">
+        <div class="look-hero-card">
+          <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1200" alt="Layered gold jewellery look" onerror="this.src='https://placehold.co/900x700/f4efe8/a7834b?text=Golden+Hour+Stack'">
+          <button type="button" class="hotspot" style="top:34%; left:42%;" onclick="openQuickView('aur-01')" title="Solstice Sculpted Hoops" aria-label="Inspect Solstice Sculpted Hoops">1</button>
+          <button type="button" class="hotspot" style="top:54%; left:55%;" onclick="openQuickView('aur-05')" title="Aurelia Herringbone Snake Chain" aria-label="Inspect Aurelia Herringbone Snake Chain">2</button>
+          <button type="button" class="hotspot" style="top:68%; left:34%;" onclick="openQuickView('aur-07')" title="Vermeil Croissant Dome Ring" aria-label="Inspect Vermeil Croissant Dome Ring">3</button>
+          <div class="look-caption glass-surface">
+            <p class="eyebrow">STYLIST EDIT · 3 PIECES</p>
+            <h3 style="font:600 22px 'Playfair Display', serif; margin:4px 0;">Effortless Day-to-Dusk Layering</h3>
+            <p class="muted">Tap any numbered pin or add the complete 3-piece stack for luminous everyday radiance.</p>
+          </div>
+        </div>
+        <div class="look-items" id="lookItems"></div>
+      </div>
+    </section>
+
+    <section class="story reveal">
       <div class="story-media">
-        <img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1100" alt="Minimal gold jewellery" onerror="this.src='https://placehold.co/1100x700/f1ece4/a7834b?text=Our+Story'">
+        <img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1100" alt="Minimal gold jewellery" onerror="this.src='https://placehold.co/900x700/f1ece4/a7834b?text=Our+Craft'">
       </div>
       <div class="story-copy">
         <p class="eyebrow">A LITTLE MORE MEANING</p>
@@ -1961,7 +2346,7 @@
       </div>
     </section>
 
-    <section class="newsletter">
+    <section class="newsletter reveal">
       <div class="newsletter-card glass-surface">
         <p class="eyebrow">A NOTE FROM AURELIA</p>
         <h2>Good things look good on you.</h2>
@@ -2026,210 +2411,335 @@
 
   <script>
     /* ==========================================================================
-       AURELIA Fine Jewellery — Complete Client-Side Storefront Application
+       1. Theme Management & Initialization
        ========================================================================== */
-
+    const VALID_THEMES = ['light', 'dark', 'glass-light', 'glass-dark'];
     const STORAGE_KEYS = {
       THEME: 'aurelia_theme',
-      PRODUCTS: 'aurelia_catalog_v1',
-      CART: 'aurelia_cart_v1',
-      WISHLIST: 'aurelia_wishlist_v1',
-      USER: 'aurelia_user_v1',
-      ORDERS: 'aurelia_orders_v1'
+      PRODUCTS: 'aurelia_catalog_v2',
+      CART: 'aurelia_cart_v2',
+      WISHLIST: 'aurelia_wishlist_v2',
+      USER: 'aurelia_user_v2',
+      ORDERS: 'aurelia_orders_v2'
     };
 
     const FREE_SHIPPING_THRESHOLD = 2999;
     const STANDARD_SHIPPING_FEE = 149;
+    const PROMO_CODES = {
+      AURELIA10: { rate: 0.10, label: '10% Welcome Privilege' },
+      GOLD15: { rate: 0.15, label: '15% Collector Privilege' }
+    };
 
-    // Initial curated fine jewellery catalog (12 handcrafted pieces)
+    function applyInitialTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (VALID_THEMES.includes(saved)) {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    }
+    applyInitialTheme();
+
+    /* ==========================================================================
+       2. Curated Fine Jewellery Catalog
+       ========================================================================== */
     const INITIAL_CATALOG = [
       {
         id: 'aur-01',
         name: 'Solstice Sculpted Hoops',
         category: 'Earrings',
+        metalGroup: 'Gold',
         price: 3499,
         comparePrice: 4299,
         stock: 14,
         featuredRank: 1,
         isNew: true,
+        rating: 4.9,
+        reviewsCount: 84,
+        weight: '4.2g / pair',
+        hallmark: '925 BIS Hallmarked',
+        plating: '2.5 Micron 18k Vermeil',
+        pairWith: 'aur-05',
         material: '18k Gold Vermeil on 925 Sterling Silver',
         description: 'Lightweight hollow-form dome hoops with a mirror-polished finish designed for effortless day-to-evening wear.',
         variants: ['18k Yellow Gold', 'Rhodium Silver', '18k Rose Gold'],
-        image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?w=800'
+        image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?w=800',
+        altImage: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800',
+        reviewSnippet: '“Feather-light on the ears yet looks like solid 18k gold.” — Meera K.'
       },
       {
         id: 'aur-02',
         name: 'Celeste Freshwater Pearl Pendant',
         category: 'Necklaces',
+        metalGroup: 'Gold',
         price: 4899,
         comparePrice: 5800,
         stock: 9,
         featuredRank: 2,
         isNew: true,
+        rating: 4.9,
+        reviewsCount: 112,
+        weight: '5.6g',
+        hallmark: '925 Sterling Core',
+        plating: 'Water-Resistant 18k Gold',
+        pairWith: 'aur-06',
         material: 'AAA Baroque Pearl & 18k Gold Vermeil',
         description: 'An organic, hand-selected freshwater pearl suspended from a delicate diamond-cut trace chain.',
         variants: ['16" – 18" Adjustable', '18" – 20" Adjustable'],
-        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800'
+        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800',
+        altImage: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800',
+        reviewSnippet: '“The lustre on the baroque pearl is extraordinary.” — Rhea D.'
       },
       {
         id: 'aur-03',
         name: 'Étoile Pavé Signet Ring',
         category: 'Rings',
+        metalGroup: 'Gold',
         price: 3999,
         comparePrice: null,
         stock: 3,
         featuredRank: 3,
         isNew: false,
+        rating: 4.8,
+        reviewsCount: 63,
+        weight: '3.8g',
+        hallmark: '925 BIS Hallmarked',
+        plating: '18k Gold Vermeil',
+        pairWith: 'aur-07',
         material: '18k Gold Vermeil & White Topaz',
         description: 'A modern, slimmed-down signet engraved with a North Star motif and set with a single sparkling white topaz.',
         variants: ['Size 6', 'Size 7', 'Size 8', 'Size 9'],
-        image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800'
+        image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800',
+        altImage: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=800',
+        reviewSnippet: '“My daily signature ring—zero tarnish even after months.” — Kavya N.'
       },
       {
         id: 'aur-04',
         name: 'Lumière Tennis Chain Bracelet',
         category: 'Bracelets',
+        metalGroup: 'Silver',
         price: 6499,
         comparePrice: 7999,
         stock: 7,
         featuredRank: 4,
         isNew: true,
+        rating: 5.0,
+        reviewsCount: 95,
+        weight: '8.4g',
+        hallmark: '925 Sterling Silver',
+        plating: 'Anti-Tarnish Rhodium',
+        pairWith: 'aur-11',
         material: '925 Sterling Silver & Cubic Zirconia',
         description: 'Fluid bezel-set stones catch every flicker of light with a secure box clasp and hidden safety latch.',
-        variants: ['18k Gold Vermeil', '925 Sterling Silver'],
-        image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800'
+        variants: ['925 Sterling Silver', '18k Gold Vermeil'],
+        image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800',
+        altImage: 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=800',
+        reviewSnippet: '“Drapes smoothly without flipping—looks like heirloom diamonds.” — Tara S.'
       },
       {
         id: 'aur-05',
         name: 'Aurelia Herringbone Snake Chain',
         category: 'Necklaces',
+        metalGroup: 'Gold',
         price: 5299,
         comparePrice: 6200,
         stock: 12,
         featuredRank: 5,
         isNew: false,
-        material: '18k Solid Gold Plated Brass Core',
+        rating: 4.8,
+        reviewsCount: 79,
+        weight: '7.1g',
+        hallmark: '925 Sterling Core',
+        plating: '2.5 Micron 18k Gold',
+        pairWith: 'aur-01',
+        material: '18k Gold Vermeil on Sterling Silver',
         description: 'Liquid-smooth flat links that drape like silk along the collarbone—stunning worn solo or layered.',
         variants: ['16" Choker', '18" Collar'],
-        image: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800'
+        image: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800',
+        altImage: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800',
+        reviewSnippet: '“Reflects light like liquid gold on the collarbone.” — Diya M.'
       },
       {
         id: 'aur-06',
         name: 'Seraphina Baroque Drop Earrings',
         category: 'Earrings',
+        metalGroup: 'Rose',
         price: 4199,
         comparePrice: null,
         stock: 4,
         featuredRank: 6,
         isNew: true,
-        material: '18k Gold Vermeil & Cultured Pearls',
+        rating: 4.9,
+        reviewsCount: 51,
+        weight: '5.0g / pair',
+        hallmark: '925 BIS Hallmarked',
+        plating: '18k Rose Gold Vermeil',
+        pairWith: 'aur-02',
+        material: '18k Rose Gold Vermeil & Cultured Pearls',
         description: 'Detachable pearl drops hang from classic huggie hoops, offering two distinct silhouettes in one heirloom pair.',
-        variants: ['18k Yellow Gold', '18k Rose Gold'],
-        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800'
+        variants: ['18k Rose Gold', '18k Yellow Gold'],
+        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800',
+        altImage: 'https://images.unsplash.com/photo-1589128777073-263566ae5e4d?w=800',
+        reviewSnippet: '“Love that I can wear the huggies alone during the day.” — Naina P.'
       },
       {
         id: 'aur-07',
         name: 'Vermeil Croissant Dome Ring',
         category: 'Rings',
+        metalGroup: 'Gold',
         price: 2899,
         comparePrice: 3499,
         stock: 18,
         featuredRank: 7,
         isNew: false,
+        rating: 4.7,
+        reviewsCount: 108,
+        weight: '4.5g',
+        hallmark: '925 BIS Hallmarked',
+        plating: '18k Gold Vermeil',
+        pairWith: 'aur-03',
         material: '18k Gold Vermeil on 925 Silver',
         description: 'Tactile braided ridges taper gracefully toward the palm for all-day comfort and architectural shine.',
         variants: ['Size 6', 'Size 7', 'Size 8'],
-        image: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=800'
+        image: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=800',
+        altImage: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800',
+        reviewSnippet: '“Comfortable tapered band that stacks effortlessly.” — Sana R.'
       },
       {
         id: 'aur-08',
         name: 'Vespera Twisted Rope Cuff',
         category: 'Bracelets',
+        metalGroup: 'Gold',
         price: 4599,
         comparePrice: null,
         stock: 0,
         featuredRank: 8,
         isNew: false,
+        rating: 4.9,
+        reviewsCount: 44,
+        weight: '11.2g',
+        hallmark: '925 Sterling Core',
+        plating: '18k Gold Vermeil',
+        pairWith: 'aur-01',
         material: '18k Gold Vermeil, Tarnish-Resistant',
         description: 'An open-ended sculptural cuff inspired by vintage Italian goldsmithing, gently adjustable to your wrist.',
         variants: ['Standard Fit'],
-        image: 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=800'
+        image: 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=800',
+        altImage: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800',
+        reviewSnippet: '“Substantial weight and timeless Italian craftsmanship.” — Priya V.'
       },
       {
         id: 'aur-09',
         name: 'Ophelia Emerald-Cut Solitaire Necklace',
         category: 'Necklaces',
+        metalGroup: 'Gold',
         price: 7499,
         comparePrice: 8999,
         stock: 5,
         featuredRank: 9,
         isNew: true,
+        rating: 5.0,
+        reviewsCount: 38,
+        weight: '4.1g',
+        hallmark: '14k Solid Gold',
+        plating: 'Solid 14k Yellow Gold',
+        pairWith: 'aur-10',
         material: '14k Solid Yellow Gold & Lab Emerald',
         description: 'A luminous emerald-cut green beryl framed in solid 14k gold—crafted to celebrate milestones big and small.',
         variants: ['14k Solid Gold'],
-        image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800'
+        image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800',
+        altImage: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800',
+        reviewSnippet: '“The deep emerald hue against 14k gold is breathtaking.” — Aditi G.'
       },
       {
         id: 'aur-10',
         name: 'Aria Whisper Huggie Trio',
         category: 'Earrings',
+        metalGroup: 'Silver',
         price: 2499,
         comparePrice: 2999,
         stock: 15,
         featuredRank: 10,
         isNew: false,
+        rating: 4.8,
+        reviewsCount: 91,
+        weight: '3.6g / set',
+        hallmark: '925 Sterling Silver',
+        plating: 'Rhodium & 18k Gold',
+        pairWith: 'aur-04',
         material: '925 Sterling Silver & 18k Gold Vermeil',
         description: 'A curated set of three graduated micro-huggies designed for effortless ear stacks without pinching.',
-        variants: ['Gold Trio', 'Silver Trio', 'Mixed Metal'],
-        image: 'https://images.unsplash.com/photo-1589128777073-263566ae5e4d?w=800'
+        variants: ['Silver Trio', 'Gold Trio', 'Mixed Metal'],
+        image: 'https://images.unsplash.com/photo-1589128777073-263566ae5e4d?w=800',
+        altImage: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?w=800',
+        reviewSnippet: '“Click-top closure is super secure—I sleep in them!” — Ira T.'
       },
       {
         id: 'aur-11',
         name: 'Marais Eternity Stacking Band',
         category: 'Rings',
+        metalGroup: 'Silver',
         price: 3299,
         comparePrice: null,
         stock: 11,
         featuredRank: 11,
         isNew: true,
+        rating: 4.9,
+        reviewsCount: 57,
+        weight: '2.9g',
+        hallmark: '925 Sterling Silver',
+        plating: 'Rhodium Plated',
+        pairWith: 'aur-04',
         material: '925 Sterling Silver & Baguette Stones',
         description: 'Channel-set baguette stones encircle the entire band for understated brilliance from every angle.',
         variants: ['Size 6', 'Size 7', 'Size 8'],
-        image: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=800'
+        image: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=800',
+        altImage: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=800',
+        reviewSnippet: '“So sleek and low-profile, never catches on knits.” — Maya L.'
       },
       {
         id: 'aur-12',
-        name: 'Sienna Paperclip Link Bracelet',
+        name: 'Sienna Rose Paperclip Bracelet',
         category: 'Bracelets',
+        metalGroup: 'Rose',
         price: 3799,
         comparePrice: 4499,
         stock: 2,
         featuredRank: 12,
         isNew: false,
-        material: '18k Gold Vermeil on 925 Silver',
+        rating: 4.8,
+        reviewsCount: 47,
+        weight: '6.3g',
+        hallmark: '925 BIS Hallmarked',
+        plating: '18k Rose Gold Vermeil',
+        pairWith: 'aur-06',
+        material: '18k Rose Gold Vermeil on 925 Silver',
         description: 'Elongated oval links with an oversized lobster clasp that doubles as a charm holder.',
         variants: ['7.0 inches', '7.5 inches'],
-        image: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=800'
+        image: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=800',
+        altImage: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800',
+        reviewSnippet: '“Warm rose tone flatters every skin tone.” — Zoya H.'
       }
     ];
 
-    // Application State
+    /* ==========================================================================
+       3. State & Storage Helpers
+       ========================================================================== */
     let state = {
       category: 'All',
+      metal: 'All',
       products: [],
       cart: [],
       wishlist: [],
       user: null,
       orders: [],
-      adminTab: 'products'
+      adminTab: 'products',
+      giftWrap: true,
+      giftMessage: '',
+      promoCode: ''
     };
-
-    let debounceTimer = null;
-    let toastTimer = null;
-
-    /* ==========================================================================
-       Storage & State Hydration
-       ========================================================================== */
 
     function loadJSON(key, fallback) {
       try {
@@ -2256,32 +2766,9 @@
       }
 
       state.cart = loadJSON(STORAGE_KEYS.CART, []);
-      state.wishlist = loadJSON(STORAGE_KEYS.WISHLIST, ['aur-02']);
+      state.wishlist = loadJSON(STORAGE_KEYS.WISHLIST, []);
       state.user = loadJSON(STORAGE_KEYS.USER, null);
-
-      const savedOrders = loadJSON(STORAGE_KEYS.ORDERS, null);
-      if (Array.isArray(savedOrders)) {
-        state.orders = savedOrders;
-      } else {
-        // Seed one sample past order so tracking & admin have immediate context
-        state.orders = [
-          {
-            id: 'AUR-84920',
-            date: '2026-11-28',
-            customerName: 'Ananya Sharma',
-            customerEmail: 'ananya@example.com',
-            address: '42 Lavelle Road, Bengaluru 560001',
-            status: 'Delivered',
-            items: [
-              { id: 'aur-01', name: 'Solstice Sculpted Hoops', variant: '18k Yellow Gold', price: 3499, qty: 1 }
-            ],
-            subtotal: 3499,
-            shipping: 0,
-            total: 3499
-          }
-        ];
-        saveJSON(STORAGE_KEYS.ORDERS, state.orders);
-      }
+      state.orders = loadJSON(STORAGE_KEYS.ORDERS, []);
     }
 
     function formatINR(amount) {
@@ -2297,34 +2784,65 @@
         .replace(/'/g, '&#39;');
     }
 
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function updateBadges() {
+      const cartQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const cartBadge = document.getElementById('cartCount');
+      const wishBadge = document.getElementById('wishCount');
+      const accountDot = document.getElementById('accountDot');
+
+      if (cartBadge) cartBadge.textContent = cartQty;
+      if (wishBadge) wishBadge.textContent = state.wishlist.length;
+      if (accountDot) accountDot.hidden = !state.user;
+    }
+
     /* ==========================================================================
-       1. Theme Switcher
+       4. Theme Switcher & Navigation
        ========================================================================== */
-
-    function setTheme(themeName) {
-      const valid = ['light', 'dark', 'glass-light', 'glass-dark'];
-      if (!valid.includes(themeName)) return;
-
-      document.documentElement.setAttribute('data-theme', themeName);
+    function setTheme(theme) {
+      if (!VALID_THEMES.includes(theme)) return;
+      document.documentElement.setAttribute('data-theme', theme);
       try {
-        localStorage.setItem(STORAGE_KEYS.THEME, themeName);
+        localStorage.setItem(STORAGE_KEYS.THEME, theme);
       } catch (e) {}
-
       syncThemeButtons();
     }
 
     function syncThemeButtons() {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       document.querySelectorAll('[data-theme-opt]').forEach(btn => {
-        const isMatch = btn.getAttribute('data-theme-opt') === current;
-        btn.classList.toggle('active', isMatch);
-        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        const isActive = btn.getAttribute('data-theme-opt') === current;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
     }
 
+    function toggleMenu(forceOpen) {
+      const nav = document.getElementById('nav');
+      const menuBtn = document.querySelector('.mobile-menu');
+      if (!nav) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !nav.classList.contains('open');
+      nav.classList.toggle('open', shouldOpen);
+      if (menuBtn) menuBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    }
+
     /* ==========================================================================
-       2 & 3. Catalog Filtering, Sorting & Rendering
+       5. Catalog Filtering, Search, Sorting & Lookbook
        ========================================================================== */
+    let searchDebounceTimer = null;
+    function debouncedLoadProducts() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(loadProducts, 160);
+    }
 
     function pickCategory(cat) {
       state.category = cat || 'All';
@@ -2332,12 +2850,25 @@
         btn.classList.toggle('active', btn.getAttribute('data-cat') === state.category);
       });
 
-      // Close mobile nav if open
       const nav = document.getElementById('nav');
       if (nav && nav.classList.contains('open')) {
         toggleMenu(false);
       }
 
+      loadProducts();
+    }
+
+    function pickCategoryAndScroll(cat) {
+      pickCategory(cat);
+      const shopEl = document.getElementById('shop');
+      if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function pickMetal(metal) {
+      state.metal = metal || 'All';
+      document.querySelectorAll('#metalFilters button').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-metal') === state.metal);
+      });
       loadProducts();
     }
 
@@ -2348,19 +2879,54 @@
     }
 
     function openSearch() {
-      const shopSection = document.getElementById('shop');
-      const searchInput = document.getElementById('search');
-      if (shopSection) {
-        shopSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      openModal(`
+        <p class="eyebrow">SEARCH THE ATELIER</p>
+        <h2>Find your piece</h2>
+        <div class="form-stack">
+          <input type="search" id="modalSearchInput" placeholder="Search pearls, hoops, signet rings, 14k gold…" oninput="renderModalSearchResults(this.value)">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 16px;">
+          <span class="muted" style="font-size:11px; align-self:center;">Trending:</span>
+          ${['Pearl', 'Hoops', 'Signet', 'Tennis', 'Rose Gold'].map(tag => `
+            <button type="button" class="variant-pill" style="margin:0; padding:5px 11px;"
+                    onclick="document.getElementById('modalSearchInput').value='${tag}'; renderModalSearchResults('${tag}');">
+              ${tag}
+            </button>
+          `).join('')}
+        </div>
+        <div id="modalSearchResults"></div>
+      `);
       setTimeout(() => {
-        if (searchInput) searchInput.focus();
-      }, 350);
+        const inp = document.getElementById('modalSearchInput');
+        if (inp) inp.focus();
+        renderModalSearchResults('');
+      }, 60);
     }
 
-    function debouncedLoadProducts() {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(loadProducts, 160);
+    function renderModalSearchResults(query) {
+      const box = document.getElementById('modalSearchResults');
+      if (!box) return;
+      const q = (query || '').trim().toLowerCase();
+      const matches = state.products.filter(p => {
+        if (!q) return p.featuredRank <= 4;
+        return `${p.name} ${p.category} ${p.material} ${p.description}`.toLowerCase().includes(q);
+      }).slice(0, 5);
+
+      if (!matches.length) {
+        box.innerHTML = `<p class="muted" style="padding:16px 0;">No pieces found matching “${escapeHTML(query)}”.</p>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(p => `
+        <div class="cart-row" style="cursor:pointer;" onclick="openQuickView('${p.id}')">
+          <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" onerror="this.src='https://placehold.co/120x140/f4f0e9/a7834b?text=AURELIA'">
+          <div>
+            <b>${escapeHTML(p.name)}</b>
+            <small>${escapeHTML(p.category)} · ${escapeHTML(p.material)}</small>
+          </div>
+          <strong style="font-size:13px;">${formatINR(p.price)}</strong>
+        </div>
+      `).join('');
     }
 
     function loadProducts() {
@@ -2369,10 +2935,13 @@
 
       const query = (document.getElementById('search')?.value || '').trim().toLowerCase();
       const sortBy = document.getElementById('sort')?.value || 'featured';
+      const inStockOnly = document.getElementById('inStockOnly')?.checked || false;
 
       let filtered = state.products.filter(p => {
         const matchesCat = state.category === 'All' || p.category === state.category;
-        if (!matchesCat) return false;
+        const matchesMetal = state.metal === 'All' || p.metalGroup === state.metal;
+        const matchesStock = !inStockOnly || p.stock > 0;
+        if (!matchesCat || !matchesMetal || !matchesStock) return false;
         if (!query) return true;
         const haystack = `${p.name} ${p.category} ${p.material} ${p.description}`.toLowerCase();
         return haystack.includes(query);
@@ -2412,8 +2981,9 @@
         return `
           <article class="product-card">
             <div class="product-photo" onclick="openQuickView('${product.id}')">
-              <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy"
+              <img class="main-img" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy"
                    onerror="this.src='https://placehold.co/700x820/f4f0e9/a7834b?text=${encodeURIComponent(product.name)}'">
+              ${product.altImage ? `<img class="alt-img" src="${escapeHTML(product.altImage)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
               ${badgeHTML}
               <button type="button" class="heart ${isLiked ? 'liked' : ''}"
                       onclick="event.stopPropagation(); toggleWishlist('${product.id}')"
@@ -2421,14 +2991,23 @@
                       title="${isLiked ? 'Saved in wishlist' : 'Save to wishlist'}">
                 ${isLiked ? '♥' : '♡'}
               </button>
-              <button type="button" class="quick-add"
-                      ${isOut ? 'disabled' : ''}
-                      onclick="event.stopPropagation(); addToCart('${product.id}')">
-                ${isOut ? 'Sold out' : '+ Quick add'}
-              </button>
+              <div class="card-actions-bar">
+                <button type="button" class="quick-add"
+                        ${isOut ? 'disabled' : ''}
+                        onclick="event.stopPropagation(); addToCart('${product.id}')">
+                  ${isOut ? 'Sold out' : '+ Quick add'}
+                </button>
+                <button type="button" class="quick-view-pill"
+                        onclick="event.stopPropagation(); openQuickView('${product.id}')">
+                  Details
+                </button>
+              </div>
             </div>
             <div class="product-info">
-              <small>${escapeHTML(product.category)}</small>
+              <div class="card-meta-top">
+                <small>${escapeHTML(product.category)}</small>
+                <span class="rating-chip"><span>★</span> ${product.rating || '4.9'} (${product.reviewsCount || 42})</span>
+              </div>
               <h3 onclick="openQuickView('${product.id}')">${escapeHTML(product.name)}</h3>
               <div class="price-row">
                 <strong>${formatINR(product.price)}</strong>
@@ -2446,16 +3025,78 @@
     function resetFilters() {
       const searchEl = document.getElementById('search');
       const sortEl = document.getElementById('sort');
+      const stockEl = document.getElementById('inStockOnly');
       if (searchEl) searchEl.value = '';
       if (sortEl) sortEl.value = 'featured';
+      if (stockEl) stockEl.checked = false;
+      state.metal = 'All';
+      document.querySelectorAll('#metalFilters button').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-metal') === 'All');
+      });
       pickCategory('All');
     }
 
-    /* ==========================================================================
-       4. Product Quick View Modal
-       ========================================================================== */
+    function renderLookbook() {
+      const container = document.getElementById('lookItems');
+      if (!container) return;
+      const trioIds = ['aur-01', 'aur-05', 'aur-07'];
+      const trio = trioIds.map(id => state.products.find(p => p.id === id)).filter(Boolean);
 
+      container.innerHTML = trio.map((item, index) => `
+        <div class="look-item-card">
+          <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" onclick="openQuickView('${item.id}')" onerror="this.src='https://placehold.co/150x170/f4f0e9/a7834b?text=AURELIA'">
+          <div>
+            <small class="eyebrow">0${index + 1} · ${escapeHTML(item.category)}</small>
+            <h4 style="font:600 17px 'Playfair Display', serif; margin:3px 0; cursor:pointer;" onclick="openQuickView('${item.id}')">${escapeHTML(item.name)}</h4>
+            <strong style="font-size:13px;">${formatINR(item.price)}</strong>
+          </div>
+          <button type="button" class="secondary-btn" ${item.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${item.id}')">
+            ${item.stock <= 0 ? 'Sold out' : '+ Add'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addCompleteSetToBag() {
+      const trioIds = ['aur-01', 'aur-05', 'aur-07'];
+      let added = 0;
+      trioIds.forEach(id => {
+        const p = state.products.find(item => item.id === id);
+        if (p && p.stock > 0) {
+          addToCart(id, null, true);
+          added++;
+        }
+      });
+      if (added > 0) {
+        showToast(`Added ${added} curated pieces from The Golden Hour Stack`);
+        showCart();
+      } else {
+        showToast('Items in this stack are currently out of stock');
+      }
+    }
+
+    /* ==========================================================================
+       6. Product Quick View Modal
+       ========================================================================== */
     let selectedQuickVariant = '';
+
+    function selectQuickVariant(btn, variant) {
+      selectedQuickVariant = variant;
+      document.querySelectorAll('#qvVariants .variant-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function swapQuickViewImage(thumbEl, src) {
+      const mainImg = document.getElementById('qvMainImage');
+      if (mainImg) mainImg.src = src;
+      document.querySelectorAll('.thumb-strip img').forEach(img => img.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+
+    function toggleSizeGuide() {
+      const box = document.getElementById('sizeGuideBox');
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
 
     function openQuickView(productId) {
       const product = state.products.find(p => p.id === productId);
@@ -2464,11 +3105,22 @@
       selectedQuickVariant = (product.variants && product.variants[0]) || 'Standard';
       const isLiked = state.wishlist.includes(product.id);
       const isOut = product.stock <= 0;
+      const pairedProduct = product.pairWith ? state.products.find(p => p.id === product.pairWith) : null;
 
       const variantsHTML = (product.variants && product.variants.length)
         ? `
-          <div style="margin-top:16px;">
-            <span class="eyebrow" style="display:block; margin-bottom:6px;">Select Finish / Size</span>
+          <div style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="eyebrow">Select Finish / Size</span>
+              ${product.category === 'Rings' || product.category === 'Necklaces'
+                ? `<button type="button" class="switch" style="font-size:11px;" onclick="toggleSizeGuide()">Size guide</button>`
+                : ''}
+            </div>
+            <div id="sizeGuideBox" style="display:none; margin-top:8px; padding:10px 12px; border-radius:12px; background:var(--surface-alt); font-size:11px; color:var(--muted);">
+              ${product.category === 'Rings'
+                ? 'Size 6: 16.5mm · Size 7: 17.3mm · Size 8: 18.1mm · Size 9: 18.9mm inner diameter.'
+                : '16" sits at the collarbone · 18" sits gracefully below the collarbone.'}
+            </div>
             <div class="variant-pills" id="qvVariants">
               ${product.variants.map((v, idx) => `
                 <button type="button" class="variant-pill ${idx === 0 ? 'active' : ''}"
@@ -2481,14 +3133,35 @@
         `
         : '';
 
+      const pairingHTML = pairedProduct
+        ? `
+          <div class="pairing-strip">
+            <div>
+              <span class="eyebrow" style="font-size:9px;">COMPLETE THE SET</span>
+              <div style="font:600 14px 'Playfair Display', serif; margin-top:2px;">${escapeHTML(pairedProduct.name)} · ${formatINR(pairedProduct.price)}</div>
+            </div>
+            <button type="button" class="secondary-btn" style="padding:8px 12px;" onclick="openQuickView('${pairedProduct.id}')">View</button>
+          </div>
+        `
+        : '';
+
       openModal(`
         <div class="quick-view">
-          <div>
-            <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}"
+          <div class="quick-view-gallery">
+            <img id="qvMainImage" class="quick-view-main" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}"
                  onerror="this.src='https://placehold.co/700x800/f4f0e9/a7834b?text=AURELIA'">
+            ${product.altImage ? `
+              <div class="thumb-strip">
+                <img class="active" src="${escapeHTML(product.image)}" alt="Front view" onclick="swapQuickViewImage(this, '${escapeHTML(product.image)}')">
+                <img src="${escapeHTML(product.altImage)}" alt="Styled view" onclick="swapQuickViewImage(this, '${escapeHTML(product.altImage)}')">
+              </div>
+            ` : ''}
           </div>
           <div>
-            <p class="eyebrow">${escapeHTML(product.category)}</p>
+            <div class="card-meta-top">
+              <p class="eyebrow">${escapeHTML(product.category)}</p>
+              <span class="rating-chip"><span>★★★★★</span> ${product.rating || '4.9'} (${product.reviewsCount || 42} reviews)</span>
+            </div>
             <h2 style="margin:6px 0 10px; font-size:26px;">${escapeHTML(product.name)}</h2>
             <div class="price-row" style="margin-bottom:12px;">
               <strong style="font-size:18px;">${formatINR(product.price)}</strong>
@@ -2498,9 +3171,14 @@
               </span>
             </div>
             <p style="margin:0 0 10px;">${escapeHTML(product.description)}</p>
-            <p style="font-size:12px; color:var(--gold); margin:0;">✦ ${escapeHTML(product.material)}</p>
+            <div class="spec-grid">
+              <div class="spec-box"><small>Hallmark</small><strong>${escapeHTML(product.hallmark || '925 Silver')}</strong></div>
+              <div class="spec-box"><small>Finish</small><strong>${escapeHTML(product.plating || '18k Vermeil')}</strong></div>
+              <div class="spec-box"><small>Weight</small><strong>${escapeHTML(product.weight || '4.5g')}</strong></div>
+            </div>
+            ${product.reviewSnippet ? `<p style="font-style:italic; font-size:12px; color:var(--ink); margin:8px 0;">${escapeHTML(product.reviewSnippet)}</p>` : ''}
             ${variantsHTML}
-            <div style="display:grid; gap:10px; margin-top:20px;">
+            <div style="display:grid; gap:10px; margin-top:16px;">
               <button type="button" class="primary" ${isOut ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : ''}
                       onclick="addToCart('${product.id}', selectedQuickVariant); closeModal();">
                 ${isOut ? 'Currently Unavailable' : `Add to Bag — ${formatINR(product.price)}`}
@@ -2509,53 +3187,89 @@
                 ${isLiked ? '♥ Saved in Wishlist' : '♡ Save to Wishlist'}
               </button>
             </div>
+            ${pairingHTML}
           </div>
         </div>
       `);
     }
 
-    function selectQuickVariant(btn, variant) {
-      selectedQuickVariant = variant;
-      document.querySelectorAll('#qvVariants .variant-pill').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
     /* ==========================================================================
-       5. Slide-Over Shopping Bag Drawer & Checkout
+       7. Wishlist & Shopping Bag Drawer
        ========================================================================== */
-
-    function updateBadges() {
-      const cartTotalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
-      const cartBadge = document.getElementById('cartCount');
-      const wishBadge = document.getElementById('wishCount');
-      const accountDot = document.getElementById('accountDot');
-
-      if (cartBadge) cartBadge.textContent = cartTotalItems;
-      if (wishBadge) wishBadge.textContent = state.wishlist.length;
-      if (accountDot) accountDot.hidden = !state.user;
+    function toggleWishlist(productId) {
+      const idx = state.wishlist.indexOf(productId);
+      const product = state.products.find(p => p.id === productId);
+      if (idx === -1) {
+        state.wishlist.push(productId);
+        showToast(`Saved ${product ? product.name : 'piece'} to your wishlist`);
+      } else {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from wishlist');
+      }
+      saveJSON(STORAGE_KEYS.WISHLIST, state.wishlist);
+      updateBadges();
+      loadProducts();
     }
 
-    function addToCart(productId, variant) {
+    function showWishlist() {
+      const savedItems = state.wishlist
+        .map(id => state.products.find(p => p.id === id))
+        .filter(Boolean);
+
+      if (savedItems.length === 0) {
+        openModal(`
+          <p class="eyebrow">YOUR WISHLIST</p>
+          <h2>No saved pieces yet</h2>
+          <p>Tap the heart icon on any piece to save your favourites for later.</p>
+          <div style="margin-top:20px;">
+            <button type="button" class="primary" onclick="closeModal(); pickCategory('All');">Explore jewellery</button>
+          </div>
+        `);
+        return;
+      }
+
+      const listHTML = savedItems.map(item => `
+        <div class="cart-row">
+          <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}"
+               onerror="this.src='https://placehold.co/120x140/f4f0e9/a7834b?text=AURELIA'">
+          <div>
+            <b>${escapeHTML(item.name)}</b>
+            <small>${escapeHTML(item.category)} · ${formatINR(item.price)}</small>
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="secondary-btn" style="padding:6px 12px;"
+                      ${item.stock <= 0 ? 'disabled' : ''}
+                      onclick="addToCart('${item.id}'); closeModal();">
+                ${item.stock <= 0 ? 'Sold out' : '+ Move to bag'}
+              </button>
+              <button type="button" class="icon-remove" onclick="toggleWishlist('${item.id}'); showWishlist();">Remove</button>
+            </div>
+          </div>
+          <strong style="font-size:13px;">${formatINR(item.price)}</strong>
+        </div>
+      `).join('');
+
+      openModal(`
+        <p class="eyebrow">YOUR SAVED EDIT (${savedItems.length})</p>
+        <h2>Wishlist</h2>
+        <div>${listHTML}</div>
+      `);
+    }
+
+    function addToCart(productId, variantOverride, silent = false) {
       const product = state.products.find(p => p.id === productId);
-      if (!product) return;
-
-      if (product.stock <= 0) {
-        showToast('This piece is currently sold out.');
+      if (!product || product.stock <= 0) {
+        if (!silent) showToast('This piece is currently sold out');
         return;
       }
 
-      const chosenVariant = variant || (product.variants && product.variants[0]) || 'Standard';
-      const existing = state.cart.find(item => item.id === productId && item.variant === chosenVariant);
-      const currentQtyInCart = state.cart
-        .filter(item => item.id === productId)
-        .reduce((sum, item) => sum + item.qty, 0);
-
-      if (currentQtyInCart >= product.stock) {
-        showToast(`Only ${product.stock} available in stock.`);
-        return;
-      }
+      const variant = variantOverride || (product.variants && product.variants[0]) || 'Standard';
+      const existing = state.cart.find(item => item.id === product.id && item.variant === variant);
 
       if (existing) {
+        if (existing.qty >= product.stock) {
+          if (!silent) showToast(`Only ${product.stock} available in stock`);
+          return;
+        }
         existing.qty += 1;
       } else {
         state.cart.push({
@@ -2563,31 +3277,30 @@
           name: product.name,
           price: product.price,
           image: product.image,
-          variant: chosenVariant,
+          variant,
           qty: 1
         });
       }
 
       saveJSON(STORAGE_KEYS.CART, state.cart);
       updateBadges();
-      showToast(`Added "${product.name}" to your bag`);
+      if (!silent) showToast(`Added ${product.name} to your bag`);
     }
 
     function changeCartQty(index, delta) {
       const item = state.cart[index];
       if (!item) return;
-
       const product = state.products.find(p => p.id === item.id);
       const maxStock = product ? product.stock : 99;
 
-      if (delta > 0 && item.qty >= maxStock) {
-        showToast(`Maximum available stock (${maxStock}) reached.`);
-        return;
-      }
-
-      item.qty += delta;
-      if (item.qty <= 0) {
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
         state.cart.splice(index, 1);
+      } else if (nextQty > maxStock) {
+        showToast(`Maximum ${maxStock} pieces available`);
+        return;
+      } else {
+        item.qty = nextQty;
       }
 
       saveJSON(STORAGE_KEYS.CART, state.cart);
@@ -2605,12 +3318,56 @@
     function showCart() {
       renderCartDrawer();
       const drawerOverlay = document.getElementById('drawerOverlay');
-      if (drawerOverlay) drawerOverlay.classList.add('open');
+      if (drawerOverlay) {
+        drawerOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
     }
 
     function closeDrawer() {
       const drawerOverlay = document.getElementById('drawerOverlay');
-      if (drawerOverlay) drawerOverlay.classList.remove('open');
+      if (drawerOverlay) {
+        drawerOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function calculateBagTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const promo = PROMO_CODES[state.promoCode];
+      const discount = promo ? Math.round(subtotal * promo.rate) : 0;
+      const discountedSubtotal = Math.max(0, subtotal - discount);
+      const qualifiesFree = discountedSubtotal >= FREE_SHIPPING_THRESHOLD;
+      const shipping = qualifiesFree ? 0 : STANDARD_SHIPPING_FEE;
+      const total = discountedSubtotal + shipping;
+      return { subtotal, discount, discountedSubtotal, qualifiesFree, shipping, total, promo };
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById('bagPromoInput');
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      if (!code) {
+        state.promoCode = '';
+        renderCartDrawer();
+        return;
+      }
+      if (PROMO_CODES[code]) {
+        state.promoCode = code;
+        showToast(`Applied ${code}: ${PROMO_CODES[code].label}`);
+      } else {
+        showToast('Invalid code. Try AURELIA10 for 10% off.');
+      }
+      renderCartDrawer();
+    }
+
+    function toggleGiftWrap(checked) {
+      state.giftWrap = checked;
+      renderCartDrawer();
+    }
+
+    function updateGiftMessage(val) {
+      state.giftMessage = val;
     }
 
     function renderCartDrawer() {
@@ -2631,12 +3388,9 @@
         return;
       }
 
-      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const qualifiesFree = subtotal >= FREE_SHIPPING_THRESHOLD;
-      const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-      const progressPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-      const shipping = qualifiesFree ? 0 : STANDARD_SHIPPING_FEE;
-      const total = subtotal + shipping;
+      const { subtotal, discount, discountedSubtotal, qualifiesFree, shipping, total, promo } = calculateBagTotals();
+      const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - discountedSubtotal);
+      const progressPct = Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
       const itemsHTML = state.cart.map((item, idx) => `
         <div class="cart-row">
@@ -2665,7 +3419,7 @@
         <div class="shipping-meter">
           <div>
             ${qualifiesFree
-              ? '✦ You have unlocked <strong>complimentary shipping</strong>!'
+              ? '✦ You have unlocked <strong>complimentary insured shipping</strong>!'
               : `Add <strong>${formatINR(remaining)}</strong> more for complimentary shipping`}
           </div>
           <div class="shipping-bar"><span style="width:${progressPct}%"></span></div>
@@ -2673,13 +3427,36 @@
 
         <div>${itemsHTML}</div>
 
+        <div class="gift-box-panel">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" ${state.giftWrap ? 'checked' : ''} onchange="toggleGiftWrap(this.checked)" style="accent-color:var(--gold);">
+            Complimentary Signature Gift Box &amp; Ribbon
+          </label>
+          ${state.giftWrap ? `
+            <input type="text" placeholder="Optional handwritten gift note…" value="${escapeHTML(state.giftMessage)}"
+                   oninput="updateGiftMessage(this.value)"
+                   style="width:100%; margin-top:8px; padding:8px 11px; border-radius:10px; border:1px solid var(--glass-border); background:var(--surface); font-size:12px;">
+          ` : ''}
+        </div>
+
+        <div class="promo-row">
+          <input type="text" id="bagPromoInput" placeholder="Promo code (try AURELIA10)" value="${escapeHTML(state.promoCode)}">
+          <button type="button" class="secondary-btn" style="padding:9px 14px;" onclick="applyPromoCode()">Apply</button>
+        </div>
+
         <div style="margin-top:16px;">
           <div class="summary-line">
             <span>Subtotal</span>
             <span>${formatINR(subtotal)}</span>
           </div>
+          ${promo ? `
+            <div class="summary-line" style="color:var(--gold);">
+              <span>${escapeHTML(promo.label)} (${escapeHTML(state.promoCode)})</span>
+              <span>−${formatINR(discount)}</span>
+            </div>
+          ` : ''}
           <div class="summary-line">
-            <span>Shipping</span>
+            <span>Insured Shipping</span>
             <span>${qualifiesFree ? 'Complimentary' : formatINR(shipping)}</span>
           </div>
           <div class="cart-total">
@@ -2695,9 +3472,7 @@
 
     function openCheckoutModal() {
       closeDrawer();
-      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
-      const total = subtotal + shipping;
+      const { subtotal, discount, shipping, total, promo } = calculateBagTotals();
 
       const prefillName = state.user ? state.user.name : '';
       const prefillEmail = state.user ? state.user.email : '';
@@ -2707,7 +3482,9 @@
         <h2>Complete your order</h2>
         <div class="account-card">
           <div class="summary-line"><span>Items (${state.cart.reduce((s, i) => s + i.qty, 0)})</span><span>${formatINR(subtotal)}</span></div>
-          <div class="summary-line"><span>Gift Packaging &amp; Shipping</span><span>${shipping === 0 ? 'Free' : formatINR(shipping)}</span></div>
+          ${promo ? `<div class="summary-line" style="color:var(--gold);"><span>Privilege (${escapeHTML(state.promoCode)})</span><span>−${formatINR(discount)}</span></div>` : ''}
+          <div class="summary-line"><span>Gift Packaging &amp; Shipping</span><span>${shipping === 0 ? 'Complimentary' : formatINR(shipping)}</span></div>
+          ${state.giftWrap && state.giftMessage ? `<div class="summary-line"><span>Gift Note</span><span>“${escapeHTML(state.giftMessage)}”</span></div>` : ''}
           <div class="cart-total" style="margin-top:6px; padding-top:10px;"><span>Total Payable</span><span>${formatINR(total)}</span></div>
         </div>
         <form class="form-stack" onsubmit="submitOrder(event)">
@@ -2732,12 +3509,8 @@
       const name = document.getElementById('chkName').value.trim();
       const email = document.getElementById('chkEmail').value.trim();
       const address = document.getElementById('chkAddress').value.trim();
+      const { subtotal, shipping, total } = calculateBagTotals();
 
-      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
-      const total = subtotal + shipping;
-
-      // Deduct purchased stock from catalog
       state.cart.forEach(cartItem => {
         const prod = state.products.find(p => p.id === cartItem.id);
         if (prod) {
@@ -2752,6 +3525,7 @@
         customerName: name,
         customerEmail: email,
         address: address,
+        giftNote: state.giftWrap ? state.giftMessage : '',
         status: 'Confirmed',
         items: state.cart.map(i => ({ ...i })),
         subtotal,
@@ -2763,116 +3537,56 @@
       saveJSON(STORAGE_KEYS.ORDERS, state.orders);
 
       state.cart = [];
+      state.promoCode = '';
+      state.giftMessage = '';
       saveJSON(STORAGE_KEYS.CART, state.cart);
       updateBadges();
       loadProducts();
+      renderLookbook();
 
       openModal(`
-        <div style="text-align:center; padding:12px 0;">
-          <span class="pill-badge">Order Confirmed ✦</span>
-          <h2 style="margin-top:14px;">Thank you, ${escapeHTML(name)}.</h2>
-          <p>Your AURELIA pieces are being carefully prepared in our signature gift packaging.</p>
-          <div class="account-card" style="text-align:left; margin:20px 0;">
-            <div class="summary-line"><span>Order Reference</span><strong>${newOrder.id}</strong></div>
-            <div class="summary-line"><span>Delivery To</span><span>${escapeHTML(address)}</span></div>
-            <div class="summary-line"><span>Amount Paid</span><strong>${formatINR(total)}</strong></div>
-          </div>
-          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <button type="button" class="primary" onclick="showOrders()">Track Order</button>
-            <button type="button" class="secondary-btn" onclick="closeModal()">Continue Shopping</button>
-          </div>
+        <p class="eyebrow">ORDER CONFIRMED ✦</p>
+        <h2>Thank you, ${escapeHTML(name)}.</h2>
+        <p>Your jewellery is being carefully prepared in our signature gift packaging. We have sent a confirmation to <strong>${escapeHTML(email)}</strong>.</p>
+        <div class="account-card" style="margin-top:16px;">
+          <span class="pill-badge">Order ID: ${escapeHTML(newOrder.id)}</span>
+          <p style="margin:10px 0 0;">Delivering to: ${escapeHTML(address)}</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="showOrders()">Track order</button>
+          <button type="button" class="secondary-btn" onclick="closeModal()">Continue shopping</button>
         </div>
       `);
     }
 
     /* ==========================================================================
-       6. Wishlist
+       8. Account, Orders, Info Modals & Admin Dashboard
        ========================================================================== */
-
-    function toggleWishlist(productId) {
-      const idx = state.wishlist.indexOf(productId);
-      const product = state.products.find(p => p.id === productId);
-      if (idx === -1) {
-        state.wishlist.push(productId);
-        showToast(product ? `Saved "${product.name}" to wishlist` : 'Saved to wishlist');
-      } else {
-        state.wishlist.splice(idx, 1);
-        showToast(product ? `Removed "${product.name}" from wishlist` : 'Removed from wishlist');
-      }
-      saveJSON(STORAGE_KEYS.WISHLIST, state.wishlist);
-      updateBadges();
-      loadProducts();
-    }
-
-    function showWishlist() {
-      const savedItems = state.products.filter(p => state.wishlist.includes(p.id));
-
-      if (savedItems.length === 0) {
-        openModal(`
-          <p class="eyebrow">YOUR WISHLIST</p>
-          <h2>No saved pieces yet</h2>
-          <p>Tap the heart icon on any piece in the collection to curate your personal edit.</p>
-          <button type="button" class="primary" style="margin-top:14px;" onclick="closeModal(); pickCategory('All');">
-            Browse Collection
-          </button>
-        `);
-        return;
-      }
-
-      const listHTML = savedItems.map(item => `
-        <div class="cart-row">
-          <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}">
-          <div>
-            <b>${escapeHTML(item.name)}</b>
-            <small>${escapeHTML(item.category)} · ${formatINR(item.price)}</small>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button type="button" class="secondary-btn" ${item.stock <= 0 ? 'disabled' : ''}
-                    onclick="addToCart('${item.id}'); closeModal(); showCart();">
-              ${item.stock <= 0 ? 'Sold out' : 'Move to bag'}
-            </button>
-            <button type="button" class="icon-remove" onclick="toggleWishlist('${item.id}'); showWishlist();" title="Remove">×</button>
-          </div>
-        </div>
-      `).join('');
-
-      openModal(`
-        <p class="eyebrow">YOUR WISHLIST (${savedItems.length})</p>
-        <h2>Saved for later</h2>
-        <div>${listHTML}</div>
-      `);
-    }
-
-    /* ==========================================================================
-       7. Account & Order Tracking
-       ========================================================================== */
-
     function showAccount() {
       if (state.user) {
         openModal(`
-          <p class="eyebrow">AURELIA MEMBER</p>
+          <p class="eyebrow">AURELIA INNER CIRCLE</p>
           <h2>Welcome back, ${escapeHTML(state.user.name)}</h2>
           <div class="account-card">
-            <span class="pill-badge">Active Member</span>
-            <p style="margin:10px 0 4px; color:var(--ink);"><strong>${escapeHTML(state.user.name)}</strong></p>
-            <p style="margin:0;">${escapeHTML(state.user.email)}</p>
+            <span class="pill-badge">Member</span>
+            <p style="margin:10px 0 4px;"><strong>Email:</strong> ${escapeHTML(state.user.email)}</p>
+            <p style="margin:0;"><strong>Orders placed:</strong> ${state.orders.length} &nbsp;·&nbsp; <strong>Saved pieces:</strong> ${state.wishlist.length}</p>
           </div>
           <div class="action-grid">
-            <button type="button" class="primary" onclick="showOrders()">My Orders (${state.orders.length})</button>
-            <button type="button" class="secondary-btn" onclick="showWishlist()">My Wishlist (${state.wishlist.length})</button>
-          </div>
-          <div style="margin-top:18px; text-align:right;">
-            <button type="button" class="switch" onclick="signOutUser()">Sign out</button>
+            <button type="button" class="secondary-btn" onclick="showOrders()">View orders</button>
+            <button type="button" class="secondary-btn" onclick="showWishlist()">Saved wishlist</button>
+            <button type="button" class="secondary-btn" onclick="showAdmin()">Admin dashboard</button>
+            <button type="button" class="secondary-btn" onclick="signOut()">Sign out</button>
           </div>
         `);
         return;
       }
 
       openModal(`
-        <p class="eyebrow">YOUR AURELIA ACCOUNT</p>
-        <h2>Sign in or create a profile</h2>
-        <p>Save your wishlist, manage delivery addresses, and track your fine jewellery orders.</p>
-        <form class="form-stack" onsubmit="signInUser(event)" style="margin-top:16px;">
+        <p class="eyebrow">MEMBER ACCESS</p>
+        <h2>Sign in to AURELIA</h2>
+        <p>Access your saved wishlist, track orders, and enjoy effortless checkout.</p>
+        <form class="form-stack" onsubmit="signIn(event)">
           <input type="text" id="accName" placeholder="Your Full Name" required>
           <input type="email" id="accEmail" placeholder="Email Address" required>
           <button type="submit">Continue to Account</button>
@@ -2880,22 +3594,22 @@
       `);
     }
 
-    function signInUser(e) {
+    function signIn(e) {
       e.preventDefault();
       const name = document.getElementById('accName').value.trim();
       const email = document.getElementById('accEmail').value.trim();
       state.user = { name, email };
       saveJSON(STORAGE_KEYS.USER, state.user);
       updateBadges();
-      showToast(`Welcome to AURELIA, ${name}`);
+      showToast(`Welcome back, ${name}`);
       showAccount();
     }
 
-    function signOutUser() {
+    function signOut() {
       state.user = null;
-      try { localStorage.removeItem(STORAGE_KEYS.USER); } catch (e) {}
+      saveJSON(STORAGE_KEYS.USER, null);
       updateBadges();
-      showToast('You have signed out');
+      showToast('Signed out');
       closeModal();
     }
 
@@ -2904,251 +3618,277 @@
         openModal(`
           <p class="eyebrow">ORDER TRACKING</p>
           <h2>No orders yet</h2>
-          <p>Once you place an order, you can track its crafting and delivery journey right here.</p>
-          <button type="button" class="primary" style="margin-top:12px;" onclick="closeModal(); pickCategory('All');">
-            Start Exploring
-          </button>
+          <p>When you place an order, you can track every step from our atelier to your doorstep right here.</p>
+          <div style="margin-top:20px;">
+            <button type="button" class="primary" onclick="closeModal(); pickCategory('All');">Start exploring</button>
+          </div>
         `);
         return;
       }
 
-      const ordersHTML = state.orders.map(order => `
-        <div class="account-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>Order ${escapeHTML(order.id)}</strong>
-            <span class="pill-badge">${escapeHTML(order.status)}</span>
-          </div>
-          <p style="margin:6px 0 8px; font-size:12px;">Placed on ${escapeHTML(order.date)} · ${escapeHTML(order.address)}</p>
-          <div style="font-size:12px; color:var(--ink);">
-            ${order.items.map(i => `<div>• ${escapeHTML(i.name)} (${escapeHTML(i.variant)}) × ${i.qty}</div>`).join('')}
-          </div>
-          <div class="cart-total" style="margin-top:10px; padding-top:8px; font-size:13px;">
-            <span>Total</span>
-            <span>${formatINR(order.total)}</span>
-          </div>
-        </div>
-      `).join('');
+      const STAGES = ['Confirmed', 'Crafting', 'Shipped', 'Delivered'];
 
-      openModal(`
-        <p class="eyebrow">ORDER HISTORY &amp; TRACKING</p>
-        <h2>Your AURELIA orders</h2>
-        ${ordersHTML}
-      `);
-    }
-
-    /* ==========================================================================
-       8. Admin Dashboard (Inventory & Order Management)
-       ========================================================================== */
-
-    function showAdmin(tab) {
-      if (tab) state.adminTab = tab;
-
-      const productsTabHTML = `
-        <div class="table-scroll">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Piece</th>
-                <th>Category</th>
-                <th>Price (₹)</th>
-                <th>Stock</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.products.map(p => `
-                <tr>
-                  <td><strong>${escapeHTML(p.name)}</strong></td>
-                  <td>${escapeHTML(p.category)}</td>
-                  <td><input type="number" id="admPrice_${p.id}" value="${p.price}" min="100" style="width:82px;"></td>
-                  <td><input type="number" id="admStock_${p.id}" value="${p.stock}" min="0" style="width:64px;"></td>
-                  <td><button type="button" onclick="saveAdminProduct('${p.id}')">Save</button></td>
-                </tr>
+      const ordersHTML = state.orders.map(order => {
+        const activeIdx = Math.max(0, STAGES.indexOf(order.status));
+        return `
+          <div class="account-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>Order ${escapeHTML(order.id)}</strong>
+              <span class="pill-badge">${escapeHTML(order.status)}</span>
+            </div>
+            <div class="order-timeline">
+              ${STAGES.map((st, idx) => `
+                <div class="timeline-step ${idx <= activeIdx ? 'done' : ''}">
+                  <div class="bar"></div>
+                  ${st}
+                </div>
               `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      const ordersTabHTML = state.orders.length === 0
-        ? '<p>No customer orders recorded yet.</p>'
-        : `
-          <div class="table-scroll">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${state.orders.map((o, idx) => `
-                  <tr>
-                    <td><strong>${escapeHTML(o.id)}</strong><br><small>${escapeHTML(o.date)}</small></td>
-                    <td>${escapeHTML(o.customerName)}<br><small>${escapeHTML(o.customerEmail)}</small></td>
-                    <td>${formatINR(o.total)}</td>
-                    <td>
-                      <select onchange="updateAdminOrderStatus(${idx}, this.value)">
-                        ${['Confirmed', 'Crafting', 'Shipped', 'Delivered'].map(st => `
-                          <option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>
-                        `).join('')}
-                      </select>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
+            </div>
+            <p style="margin:6px 0 8px; font-size:12px;">Placed on ${escapeHTML(order.date)} · ${escapeHTML(order.address)}</p>
+            <div style="font-size:12px; color:var(--ink);">
+              ${order.items.map(i => `<div>• ${escapeHTML(i.name)} (${escapeHTML(i.variant)}) × ${i.qty}</div>`).join('')}
+            </div>
+            <div class="cart-total" style="margin-top:10px; padding-top:8px; font-size:13px;">
+              <span>Total</span>
+              <span>${formatINR(order.total)}</span>
+            </div>
           </div>
         `;
+      }).join('');
 
       openModal(`
-        <p class="eyebrow">STORE MANAGEMENT</p>
-        <h2>Admin Dashboard</h2>
-        <div class="admin-tabs">
-          <button type="button" class="${state.adminTab === 'products' ? 'active' : ''}" onclick="showAdmin('products')">
-            Catalog &amp; Stock (${state.products.length})
-          </button>
-          <button type="button" class="${state.adminTab === 'orders' ? 'active' : ''}" onclick="showAdmin('orders')">
-            Orders (${state.orders.length})
-          </button>
-        </div>
-        ${state.adminTab === 'products' ? productsTabHTML : ordersTabHTML}
+        <p class="eyebrow">YOUR HISTORY</p>
+        <h2>Orders (${state.orders.length})</h2>
+        <div>${ordersHTML}</div>
       `);
     }
-
-    function saveAdminProduct(productId) {
-      const product = state.products.find(p => p.id === productId);
-      if (!product) return;
-
-      const newPrice = parseInt(document.getElementById(`admPrice_${productId}`)?.value, 10);
-      const newStock = parseInt(document.getElementById(`admStock_${productId}`)?.value, 10);
-
-      if (!isNaN(newPrice) && newPrice > 0) product.price = newPrice;
-      if (!isNaN(newStock) && newStock >= 0) product.stock = newStock;
-
-      saveJSON(STORAGE_KEYS.PRODUCTS, state.products);
-      loadProducts();
-      showToast(`Updated "${product.name}"`);
-    }
-
-    function updateAdminOrderStatus(orderIdx, newStatus) {
-      if (!state.orders[orderIdx]) return;
-      state.orders[orderIdx].status = newStatus;
-      saveJSON(STORAGE_KEYS.ORDERS, state.orders);
-      showToast(`Order ${state.orders[orderIdx].id} marked as ${newStatus}`);
-    }
-
-    /* ==========================================================================
-       9. Help Modals, Newsletter, Navigation & Utility Helpers
-       ========================================================================== */
 
     function showShippingInfo() {
       openModal(`
-        <p class="eyebrow">DELIVERY &amp; RETURNS</p>
-        <h2>Shipping &amp; 7-Day Returns</h2>
-        <h3>Complimentary Insured Shipping</h3>
-        <p>Enjoy complimentary insured courier delivery on all orders above ₹2,999. Orders below ₹2,999 carry a flat ₹149 shipping fee. Dispatched within 24–48 hours in tamper-evident, gift-ready boxes.</p>
+        <p class="eyebrow">CLIENT SERVICES</p>
+        <h2>Shipping &amp; Returns</h2>
+        <h3>Complimentary Insured Delivery</h3>
+        <p>All orders above ₹2,999 ship free across India via insured express courier. Orders below ₹2,999 carry a flat ₹149 shipping fee.</p>
         <h3>Easy 7-Day Returns &amp; Exchanges</h3>
-        <p>If a piece doesn’t feel quite right, request a hassle-free return or size exchange within 7 days of delivery for unworn items in original packaging.</p>
+        <p>Unworn pieces in their original tamper-evident AURELIA packaging may be returned or exchanged within 7 days of delivery.</p>
       `);
     }
 
     function showCareGuide() {
       openModal(`
-        <p class="eyebrow">KEEPING THE SHINE</p>
-        <h2>Jewellery Care Guide</h2>
-        <p><strong>1. Last on, first off:</strong> Apply perfumes, lotions, and hairspray before putting on your 18k gold vermeil and sterling silver pieces.</p>
-        <p><strong>2. Gentle cleansing:</strong> Wipe gently after wear with the complimentary AURELIA microfibre cloth to remove natural skin oils.</p>
-        <p><strong>3. Safe storage:</strong> Store each piece individually in your AURELIA anti-tarnish pouch away from direct humidity.</p>
+        <p class="eyebrow">JEWELLERY CARE</p>
+        <h2>Keeping the shine</h2>
+        <p>Our pieces are crafted with thick 18k gold vermeil over hallmarked 925 sterling silver and solid 14k gold.</p>
+        <ul style="font-size:13px; color:var(--muted); line-height:1.8; padding-left:18px;">
+          <li>Apply perfumes, lotions, and hairspray before putting on your jewellery.</li>
+          <li>Wipe gently after wear with the complimentary AURELIA microfibre cloth.</li>
+          <li>Store each piece separately in its anti-tarnish pouch away from direct humidity.</li>
+        </ul>
       `);
     }
 
     function showContactModal() {
       openModal(`
         <p class="eyebrow">CONCIERGE</p>
-        <h2>We’re here to help</h2>
-        <p>Have a question about sizing, gifting, or bespoke engraving? Send a note to our studio team.</p>
-        <form class="form-stack" onsubmit="submitContactForm(event)" style="margin-top:14px;">
+        <h2>Get in touch</h2>
+        <p>Have a sizing question or need bespoke gifting advice? Our stylists respond within 24 hours.</p>
+        <form class="form-stack" onsubmit="event.preventDefault(); showToast('Message sent to AURELIA Concierge'); closeModal();">
           <input type="text" placeholder="Your Name" required>
           <input type="email" placeholder="Your Email" required>
-          <textarea rows="3" placeholder="How can our jewellery stylists assist you?" required></textarea>
+          <textarea rows="3" placeholder="How can we assist you?" required></textarea>
           <button type="submit">Send Message</button>
         </form>
       `);
-    }
-
-    function submitContactForm(e) {
-      e.preventDefault();
-      closeModal();
-      showToast('Message received — our concierge will reply within 24 hours.');
     }
 
     function subscribe(e) {
       e.preventDefault();
       const input = document.getElementById('newsletterEmail');
       const msg = document.getElementById('newsletterMsg');
-      if (!input || !input.value.trim()) return;
-
-      const email = input.value.trim();
-      input.value = '';
-      if (msg) {
-        msg.textContent = `✦ Welcome to the AURELIA list (${email}). Watch your inbox for private previews.`;
-        msg.style.color = 'var(--gold)';
+      if (input && input.value.trim()) {
+        if (msg) msg.innerHTML = `<span style="color:var(--gold); font-weight:600;">✦ Welcome to AURELIA. Enjoy 10% off your first piece with code AURELIA10.</span>`;
+        showToast('Subscribed to AURELIA notes ✦');
+        input.value = '';
       }
-      showToast('Subscribed to AURELIA notes ✦');
     }
 
-    function toggleMenu(forceState) {
-      const nav = document.getElementById('nav');
-      const btn = document.querySelector('.mobile-menu');
-      if (!nav) return;
+    /* ==========================================================================
+       9. Admin Dashboard (Manage Stock, Prices & Order Fulfillment)
+       ========================================================================== */
+    function showAdmin() {
+      const tab = state.adminTab || 'products';
 
-      const shouldOpen = typeof forceState === 'boolean' ? forceState : !nav.classList.contains('open');
-      nav.classList.toggle('open', shouldOpen);
-      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      let bodyHTML = '';
+      if (tab === 'products') {
+        bodyHTML = `
+          <div class="table-scroll">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Piece</th>
+                  <th>Price (₹)</th>
+                  <th>Stock</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.products.map(p => `
+                  <tr>
+                    <td>
+                      <strong>${escapeHTML(p.name)}</strong><br>
+                      <span class="muted">${escapeHTML(p.category)}</span>
+                    </td>
+                    <td>
+                      <input type="number" id="admPrice_${p.id}" value="${p.price}" min="100" style="width:82px; padding:5px 8px;">
+                    </td>
+                    <td>
+                      <input type="number" id="admStock_${p.id}" value="${p.stock}" min="0" style="width:64px; padding:5px 8px;">
+                    </td>
+                    <td>
+                      <button type="button" onclick="adminSaveProduct('${p.id}')">Save</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="muted">Changes save automatically to local storage.</span>
+            <button type="button" class="secondary-btn" onclick="adminResetCatalog()">Reset default catalog</button>
+          </div>
+        `;
+      } else {
+        bodyHTML = state.orders.length === 0
+          ? `<p style="padding:18px 0;">No customer orders recorded yet. Place a test order from the bag to manage it here.</p>`
+          : `
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.orders.map((o, idx) => `
+                    <tr>
+                      <td><strong>${escapeHTML(o.id)}</strong><br><span class="muted">${escapeHTML(o.date)}</span></td>
+                      <td>${escapeHTML(o.customerName)}<br><span class="muted">${escapeHTML(o.customerEmail)}</span></td>
+                      <td><strong>${formatINR(o.total)}</strong></td>
+                      <td>
+                        <select onchange="adminUpdateOrderStatus(${idx}, this.value)">
+                          ${['Confirmed', 'Crafting', 'Shipped', 'Delivered'].map(st => `
+                            <option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>
+                          `).join('')}
+                        </select>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+      }
+
+      openModal(`
+        <p class="eyebrow">ATELIER MANAGEMENT</p>
+        <h2>Admin Dashboard</h2>
+        <div class="admin-tabs">
+          <button type="button" class="${tab === 'products' ? 'active' : ''}" onclick="state.adminTab='products'; showAdmin();">
+            Catalog &amp; Stock (${state.products.length})
+          </button>
+          <button type="button" class="${tab === 'orders' ? 'active' : ''}" onclick="state.adminTab='orders'; showAdmin();">
+            Orders (${state.orders.length})
+          </button>
+        </div>
+        ${bodyHTML}
+      `);
     }
 
+    function adminSaveProduct(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      const newPrice = Number(document.getElementById(`admPrice_${productId}`)?.value);
+      const newStock = Number(document.getElementById(`admStock_${productId}`)?.value);
+      if (!Number.isNaN(newPrice) && newPrice > 0) prod.price = newPrice;
+      if (!Number.isNaN(newStock) && newStock >= 0) prod.stock = Math.floor(newStock);
+
+      saveJSON(STORAGE_KEYS.PRODUCTS, state.products);
+      loadProducts();
+      renderLookbook();
+      showToast(`Updated ${prod.name}`);
+    }
+
+    function adminUpdateOrderStatus(index, newStatus) {
+      if (!state.orders[index]) return;
+      state.orders[index].status = newStatus;
+      saveJSON(STORAGE_KEYS.ORDERS, state.orders);
+      showToast(`Order ${state.orders[index].id} marked as ${newStatus}`);
+    }
+
+    function adminResetCatalog() {
+      state.products = JSON.parse(JSON.stringify(INITIAL_CATALOG));
+      saveJSON(STORAGE_KEYS.PRODUCTS, state.products);
+      loadProducts();
+      renderLookbook();
+      showToast('Catalog restored to default inventory');
+      showAdmin();
+    }
+
+    /* ==========================================================================
+       10. Modal Controls & Keyboard Accessibility
+       ========================================================================== */
     function openModal(html) {
       const overlay = document.getElementById('overlay');
       const content = document.getElementById('modalContent');
       if (!overlay || !content) return;
       content.innerHTML = html;
       overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeModal() {
       const overlay = document.getElementById('overlay');
-      if (overlay) overlay.classList.remove('open');
+      if (overlay) {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2800);
-    }
-
-    // Keyboard Escape handler for modals, drawer, and mobile menu
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeModal();
         closeDrawer();
-        toggleMenu(false);
       }
     });
 
-    // Boot application on DOM ready
     document.addEventListener('DOMContentLoaded', () => {
       initAppState();
       syncThemeButtons();
       updateBadges();
       loadProducts();
+      renderLookbook();
+
+      const headerEl = document.querySelector('.header');
+      window.addEventListener('scroll', () => {
+        if (headerEl) headerEl.classList.toggle('scrolled', window.scrollY > 24);
+      }, { passive: true });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+      }
     });
   </script>
 </body>
