@@ -1684,3 +1684,25 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* AURELIA mobile catalogue safeguard: keep product cards readable on phones. */
+@media screen and (max-width: 680px) {
+  html body .shop .product-grid,
+  html body #products.product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 10px !important;
+    width: 100% !important;
+  }
+  html body .shop .product-grid > .product-card,
+  html body #products.product-grid > .product-card {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  html body .product-card .product-photo img {
+    width: 100% !important;
+    aspect-ratio: 0.9 !important;
+    object-fit: cover !important;
+  }
+}

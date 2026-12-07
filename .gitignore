@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.secret_key
+*.db
+instance/
+.vercel/
+.DS_Store
