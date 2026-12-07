@@ -247,9 +247,13 @@ def init_db() -> None:
         # Correct image URLs for products already stored in older databases.
         # The previous seed logic only inserted missing products, leaving old
         # cross-category image assignments untouched.
-        conn.executemany(
-            'UPDATE products SET image = ? WHERE name = ?',
-            [(item[5], item[0]) for item in SEED_PRODUCTS],
+        # Give every seeded catalogue item its own category-aware artwork URL.
+        # This avoids assigning one shared photograph to all products in a category.
+        conn.execute(
+            "UPDATE products SET image = '/product-art/' || id || '.svg' WHERE name IN ({})".format(
+                ','.join('?' for _ in SEED_PRODUCTS)
+            ),
+            [item[0] for item in SEED_PRODUCTS],
         )
 
         if not conn.execute('SELECT id FROM users WHERE email = ?', ('admin@aurelia.store',)).fetchone():
@@ -348,6 +352,67 @@ def parse_product_payload(data: dict) -> tuple[dict | None, str | None]:
 @app.get('/')
 def home():
     return render_template('index.html')
+
+
+@app.get('/product-art/<int:pid>.svg')
+def product_art(pid: int):
+    from flask import Response
+    import html
+
+    product = get_db().execute(
+        'SELECT name, category, material FROM products WHERE id = ? AND active = 1',
+        (pid,),
+    ).fetchone()
+    if not product:
+        return '', 404
+
+    category = product['category']
+    palettes = [
+        ('#d9b46d', '#f5e7c7', '#8b6536'),
+        ('#c7cbd2', '#f7f2e8', '#8d9aa8'),
+        ('#b98a68', '#f1d8c8', '#79513e'),
+        ('#d5bd82', '#e8e0c9', '#7f755d'),
+        ('#9daec2', '#dce6f0', '#526b89'),
+        ('#b6a0c7', '#eee3f2', '#705b83'),
+        ('#c8a5a0', '#f4e1df', '#986e70'),
+        ('#a9b8a0', '#e3eadf', '#62745d'),
+    ]
+    a, b, dark = palettes[(pid * 7) % len(palettes)]
+    variant = pid % 4
+    title = html.escape(product['name'])
+    common = f'<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{b}"/><stop offset=".5" stop-color="{a}"/><stop offset="1" stop-color="{dark}"/></linearGradient><radialGradient id="gem"><stop stop-color="#fff"/><stop offset=".55" stop-color="{b}"/><stop offset="1" stop-color="{a}"/></radialGradient></defs>'
+    if category == 'Earrings':
+        if variant == 0:
+            shape = '<ellipse cx="145" cy="170" rx="35" ry="53" fill="none" stroke="url(#metal)" stroke-width="11"/><ellipse cx="255" cy="170" rx="35" ry="53" fill="none" stroke="url(#metal)" stroke-width="11"/>'
+        elif variant == 1:
+            shape = '<path d="M145 110 L145 145 M255 110 L255 145" stroke="url(#metal)" stroke-width="9"/><circle cx="145" cy="175" r="27" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/><circle cx="255" cy="175" r="27" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>'
+        elif variant == 2:
+            shape = '<path d="M145 105 L145 145 L115 205 Q145 235 175 205 L145 145 M255 105 L255 145 L225 205 Q255 235 285 205 L255 145" fill="url(#gem)" stroke="url(#metal)" stroke-width="8"/>'
+        else:
+            shape = '<path d="M145 110 C95 135 105 205 145 225 C185 205 195 135 145 110 M255 110 C205 135 215 205 255 225 C295 205 305 135 255 110" fill="none" stroke="url(#metal)" stroke-width="12"/><circle cx="145" cy="170" r="9" fill="url(#gem)"/><circle cx="255" cy="170" r="9" fill="url(#gem)"/>'
+    elif category == 'Necklaces':
+        shape = '<path d="M65 75 Q200 330 335 75" fill="none" stroke="url(#metal)" stroke-width="9"/>' + (
+            '<circle cx="200" cy="260" r="35" fill="url(#gem)" stroke="url(#metal)" stroke-width="9"/>' if variant == 0 else
+            '<path d="M200 220 L242 265 L200 310 L158 265 Z" fill="url(#gem)" stroke="url(#metal)" stroke-width="8"/>' if variant == 1 else
+            '<path d="M200 220 C160 190 135 245 200 300 C265 245 240 190 200 220Z" fill="url(#gem)" stroke="url(#metal)" stroke-width="8"/>' if variant == 2 else
+            '<circle cx="200" cy="265" r="30" fill="none" stroke="url(#metal)" stroke-width="12"/><circle cx="200" cy="265" r="9" fill="url(#gem)"/>'
+        )
+    elif category == 'Rings':
+        shape = '<ellipse cx="200" cy="205" rx="82" ry="52" fill="none" stroke="url(#metal)" stroke-width="19"/>' + (
+            '<circle cx="200" cy="139" r="27" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>' if variant == 0 else
+            '<path d="M200 105 L232 140 L200 175 L168 140 Z" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>' if variant == 1 else
+            '<circle cx="200" cy="139" r="24" fill="none" stroke="url(#metal)" stroke-width="10"/>' if variant == 2 else
+            '<path d="M200 110 C160 80 145 130 200 172 C255 130 240 80 200 110Z" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>'
+        )
+    else:
+        shape = '<path d="M85 210 C85 80 315 80 315 210" fill="none" stroke="url(#metal)" stroke-width="20" stroke-linecap="round"/>' + (
+            '<circle cx="200" cy="92" r="22" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>' if variant == 0 else
+            '<path d="M200 65 L224 95 L200 125 L176 95Z" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>' if variant == 1 else
+            '<circle cx="145" cy="115" r="12" fill="url(#gem)"/><circle cx="200" cy="88" r="12" fill="url(#gem)"/><circle cx="255" cy="115" r="12" fill="url(#gem)"/>' if variant == 2 else
+            '<path d="M170 90 Q200 55 230 90 Q200 125 170 90Z" fill="url(#gem)" stroke="url(#metal)" stroke-width="7"/>'
+        )
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="{title}"><rect width="400" height="400" rx="28" fill="#f5f0e8"/><circle cx="200" cy="185" r="142" fill="#fff" opacity=".48"/>{common}<g>{shape}</g><text x="200" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="17" fill="{dark}">A U R E L I A</text><text x="200" y="372" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="{dark}">{html.escape(category.upper())}</text></svg>'
+    return Response(svg, mimetype='image/svg+xml', headers={'Cache-Control': 'public, max-age=86400'})
 
 
 @app.get('/api/health')
